@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="it">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Voucher Clienti BiAuto</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+}
+
+body{
+
+font-family:'Poppins',sans-serif;
+
+background:linear-gradient(180deg,#faf8f2,#ece6da);
+
+color:#333;
+
+text-align:center;
+
+}
+
+header{
+
+padding:50px 20px;
+
+}
+
+.logo{
+
+font-family:'Playfair Display',serif;
+
+font-size:36px;
+
+color:#b8962e;
+
+}
+
+.subtitle{
+
+margin-top:8px;
+
+color:#777;
+
+}
+
+.container{
+
+padding:30px;
+
+}
+
+.ticket-container{
+
+margin:auto;
+
+width:340px;
+
+height:210px;
+
+position:relative;
+
+margin-top:30px;
+
+}
+
+.ticket{
+
+width:100%;
+
+height:100%;
+
+border-radius:14px;
+
+background:linear-gradient(135deg,#d4af37,#b8962e);
+
+display:flex;
+
+flex-direction:column;
+
+justify-content:center;
+
+align-items:center;
+
+color:white;
+
+box-shadow:0 10px 40px rgba(0,0,0,0.2);
+
+}
+
+.ticket h2{
+
+font-size:30px;
+
+}
+
+canvas{
+
+position:absolute;
+
+top:0;
+
+left:0;
+
+border-radius:14px;
+
+}
+
+.result{
+
+margin-top:25px;
+
+font-size:22px;
+
+color:#b8962e;
+
+display:none;
+
+}
+
+button{
+
+margin-top:25px;
+
+padding:14px 35px;
+
+border:none;
+
+border-radius:30px;
+
+background:#b8962e;
+
+color:white;
+
+font-size:16px;
+
+cursor:pointer;
+
+}
+
+button:hover{
+
+background:#d4af37;
+
+}
+
+footer{
+
+margin-top:70px;
+
+padding:20px;
+
+color:#777;
+
+font-size:13px;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+<div class="logo">Foto Ottica Giorgio</div>
+
+<div class="subtitle">Promozione esclusiva clienti Biauto</div>
+
+</header>
+
+<div class="container">
+
+<h2>Gratta il biglietto</h2>
+
+<p style="color:#666;margin-top:6px;">
+Scopri il tuo voucher esclusivo
+</p>
+
+<div class="ticket-container">
+
+<div class="ticket">
+
+<h2 id="prizeText">?</h2>
+
+<p>Voucher sconto</p>
+
+<p>Codice: <span id="code"></span></p>
+
+</div>
+
+<canvas id="scratch"></canvas>
+
+</div>
+
+<div class="result" id="result"></div>
+
+<button id="download" style="display:none">
+Scarica il voucher
+</button>
+
+</div>
+
+<footer>
+
+Mostra il voucher presso Foto Ottica Giorgio
+
+</footer>
+
+<script>
+
+const prizes=["10%","20%","30%"];
+
+const prize=prizes[Math.floor(Math.random()*prizes.length)];
+
+document.getElementById("prizeText").innerText=prize+" SCONTO";
+
+const code="FOG-"+Math.floor(100000+Math.random()*900000);
+
+document.getElementById("code").innerText=code;
+
+const canvas=document.getElementById("scratch");
+
+const ctx=canvas.getContext("2d");
+
+canvas.width=340;
+
+canvas.height=210;
+
+ctx.fillStyle="#bfbfbf";
+
+ctx.fillRect(0,0,canvas.width,canvas.height);
+
+ctx.fillStyle="#555";
+
+ctx.font="bold 24px Arial";
+
+ctx.textAlign="center";
+
+ctx.fillText("GRATTA QUI",canvas.width/2,canvas.height/2);
+
+let drawing=false;
+
+function scratch(e){
+
+if(!drawing)return;
+
+const rect=canvas.getBoundingClientRect();
+
+const x=(e.touches?e.touches[0].clientX:e.clientX)-rect.left;
+
+const y=(e.touches?e.touches[0].clientY:e.clientY)-rect.top;
+
+ctx.globalCompositeOperation="destination-out";
+
+ctx.beginPath();
+
+ctx.arc(x,y,20,0,Math.PI*2);
+
+ctx.fill();
+
+}
+
+canvas.addEventListener("mousedown",()=>drawing=true);
+
+canvas.addEventListener("mousemove",scratch);
+
+canvas.addEventListener("mouseup",reveal);
+
+canvas.addEventListener("touchstart",()=>drawing=true);
+
+canvas.addEventListener("touchmove",scratch);
+
+canvas.addEventListener("touchend",reveal);
+
+function reveal(){
+
+drawing=false;
+
+document.getElementById("result").innerText="🎉 Complimenti! Hai vinto uno sconto del "+prize;
+
+document.getElementById("result").style.display="block";
+
+document.getElementById("download").style.display="inline-block";
+
+}
+
+document.getElementById("download").onclick=function(){
+
+const {jsPDF}=window.jspdf;
+
+const doc=new jsPDF();
+
+doc.setFillColor(255,252,240);
+
+doc.rect(0,0,210,297,"F");
+
+doc.setDrawColor(212,175,55);
+
+doc.setLineWidth(3);
+
+doc.rect(15,20,180,120);
+
+doc.setFontSize(24);
+
+doc.setTextColor(80,80,80);
+
+doc.text("Foto Ottica Giorgio",105,50,{align:"center"});
+
+doc.setFontSize(20);
+
+doc.setTextColor(212,175,55);
+
+doc.text("Voucher "+prize+" di sconto",105,75,{align:"center"});
+
+doc.setFontSize(14);
+
+doc.setTextColor(80,80,80);
+
+doc.text("Codice:",105,100,{align:"center"});
+
+doc.setFontSize(20);
+
+doc.setTextColor(212,175,55);
+
+doc.text(code,105,115,{align:"center"});
+
+doc.setFontSize(12);
+
+doc.setTextColor(100,100,100);
+
+doc.text("Valido per l'acquisto del tuo prossimo paio di occhiali.",105,135,{align:"center"});
+
+doc.text("Mostra questo voucher in negozio.",105,145,{align:"center"});
+
+doc.save("voucher.pdf");
+
+}
+
+</script>
+
+</body>
+</html>
